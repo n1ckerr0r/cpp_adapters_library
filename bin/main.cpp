@@ -17,7 +17,6 @@ int main(int argc, char **argv) {
 
   linkedlist<int> list;
 
-  list.push_back(10);
   list.push_back(20);
   list.push_back(30);
   list.push_back(40);
