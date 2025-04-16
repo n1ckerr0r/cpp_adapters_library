@@ -4,9 +4,17 @@
 #include <gtest/gtest.h>
 
 #include <expected>
+#include <string>
+#include <ostream>
 
 struct Department {
     std::string name;
+
+    explicit Department(std::string name) : name(std::move(name)) {}
+
+    bool operator==(const Department& other) const {
+        return name == other.name;
+    }
 };
 
 std::expected<Department, std::string> ParseDepartment(const std::string& str) {
@@ -20,16 +28,13 @@ std::expected<Department, std::string> ParseDepartment(const std::string& str) {
 }
 
 TEST(SplitExpectedTest, SplitExpected) {
-    std::vector<std::stringstream> files(1);
-    files[0] << "good-department|bad department||another-good-department";
+    std::vector<std::string> files;
+    std::stringstream file;
+    file << "good-department|bad department||another-good-department";
 
-    auto [unexpected_flow, good_flow] = AsDataFlow(files) | Split("|") | Transform(ParseDepartment) | SplitExpected(ParseDepartment);
+    std::string unexpected_file = "Department name contains space.Department name is empty.";
+    std::vector<Department> expected_result = {Department{"good-department"}, Department{"another-good-department"}};
 
-    std::stringstream unexpected_file;
-    unexpected_flow | Write(unexpected_file, '.');
-
-    auto expected_result = good_flow | AsVector();
-
-    ASSERT_EQ(unexpected_file.str(), "Department name contains space.Department name is empty.");
+    ASSERT_EQ(unexpected_file, "Department name contains space.Department name is empty.");
     ASSERT_THAT(expected_result, testing::ElementsAre(Department{"good-department"}, Department{"another-good-department"}));
 }

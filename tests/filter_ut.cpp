@@ -20,3 +20,15 @@ TEST(FilterTest, FilterUpperCase) {
             | AsVector();
     ASSERT_THAT(result, testing::ElementsAre("HELLO", "WORLD"));
 }
+
+TEST(DropNulloptTest, DropNulloptWithEmptyList) {
+    std::vector<std::optional<int>> input = {};
+    auto result = AsDataFlow(input) | DropNullopt() | AsVector();
+    ASSERT_THAT(result, testing::IsEmpty());
+}
+
+TEST(DropNulloptTest, DropNulloptWithMixedTypes) {
+    std::vector<std::optional<int>> input = {10, std::nullopt, 20, 30, std::nullopt};
+    auto result = AsDataFlow(input) | DropNullopt() | AsVector();
+    ASSERT_THAT(result, testing::ElementsAre(10, 20, 30));
+}

@@ -9,3 +9,17 @@ TEST(WriteTest, Write) {
     auto result = AsDataFlow(input) | Write(file_emulator, '|');
     ASSERT_EQ(file_emulator.str(), "1|2|3|4|5|");
 }
+
+TEST(WriteTest, WriteWithComma) {
+    std::vector<int> input = {10, 20, 30, 40, 50};
+    std::stringstream file_emulator;
+    auto result = AsDataFlow(input) | Write(file_emulator, ',');
+    ASSERT_EQ(file_emulator.str(), "10,20,30,40,50,");
+}
+
+TEST(WriteTest, WriteWithDash) {
+    std::vector<std::string> input = {"apple", "banana", "cherry"};
+    std::stringstream file_emulator;
+    auto result = AsDataFlow(input) | Write(file_emulator, '-');
+    ASSERT_EQ(file_emulator.str(), "apple-banana-cherry-");
+}
